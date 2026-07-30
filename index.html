@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #ffffff; color: #1a1a1a; padding: 24px 28px 40px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 16px; margin-bottom: 20px; }
+  h1 { font-size: 20px; font-weight: 600; margin: 0 0 4px; }
+  .subtitle { font-size: 13px; color: #666; margin: 0; }
+  .meta { text-align: right; font-size: 12px; color: #888; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; letter-spacing: 0.02em; }
+  .badge.pending { background: #fdf3e0; color: #8a5a00; }
+  .badge.action { background: #fde8e8; color: #a41818; }
+  .badge.clear { background: #e8f5ea; color: #1e6b30; }
+  .badge.snapshot { background: #eef1f5; color: #3a4a63; }
+  .actions { margin-bottom: 24px; }
+  button.run-btn { font-size: 13px; font-weight: 600; padding: 8px 16px; border-radius: 8px; border: 1px solid #1a1a1a; background: #1a1a1a; color: #fff; cursor: pointer; }
+  button.run-btn:hover { background: #333; }
+  button.run-btn:active { transform: scale(0.98); }
+  button.run-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .status-note { font-size: 12px; color: #888; margin-top: 8px; }
+  .standalone-note { font-size: 12px; color: #8a5a00; background: #fdf3e0; border-radius: 8px; padding: 10px 12px; margin-bottom: 24px; line-height: 1.5; }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+  .findings { display: flex; flex-direction: column; gap: 10px; }
+  .finding-row { border: 1px solid #ececec; border-radius: 10px; padding: 12px 14px; }
+  .finding-row .co { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .finding-row .note { font-size: 13px; color: #444; line-height: 1.5; }
+  .finding-row.quiet .note { color: #999; }
+  table.compset { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.compset th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: #888; padding: 6px 10px; border-bottom: 1px solid #e5e5e5; }
+  table.compset td { padding: 8px 10px; border-bottom: 1px solid #f2f2f2; }
+  .action-line { font-size: 13px; font-weight: 600; padding: 12px 14px; border-radius: 10px; margin-top: 10px; }
+  .action-line.none { background: #f4f9f5; color: #1e6b30; }
+  .action-line.needed { background: #fdf1f1; color: #a41818; }
+  footer { font-size: 11px; color: #999; border-top: 1px solid #f0f0f0; padding-top: 14px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>QMLS competitor monitor</h1>
+      <p class="subtitle">Watches the roadshow comp set for anything that changes a number or claim in the deck.</p>
+    </div>
+    <div class="meta">
+      <span class="badge action" id="statusBadge">Action needed</span>
+      <div class="status-note" id="statusNote">Last checked: Jul 30, 2026, 4:15 PM &middot; Next check: top of next hour.</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="run-btn" id="runBtn">Run check now</button>
+    <div class="status-note" id="runStatus">Or wait for the next automatic run.</div>
+  </div>
+
+  <section>
+    <h2>Latest findings</h2>
+    <div class="findings" id="findings">
+      <div class="finding-row">
+        <div class="co">QumulusAI (QMLS)</div>
+        <div class="note">Signed a new $71.9M, three-year agreement with an AI inference platform provider on Jul 28, 2026 &mdash; two days before this check, and after the deck's Jun 26 cover date. Likely incremental to the "$124M+ contracted in 2026" figure on Slide 11; confirm with IR and update Slides 11 and 13 if it isn't already folded in.</div>
+      </div>
+      <div class="finding-row">
+        <div class="co">TeraWulf (WULF)</div>
+        <div class="note">Signed a 20-year lease with Anthropic at its Justified Data campus (Hawesville, KY) &mdash; ~$19B expected revenue over the term (~$950M/yr, ~$2.37M/MW), 401MW critical IT load, first power H2 2027. Also sold its 50.1% stake in the Abernathy JV to a Fluidstack-led group. Announced ~Jul 6, 2026 &mdash; the exact kind of outsized peer anchor deal worth having a line ready for if a PM raises it against QMLS's own contracted book.</div>
+      </div>
+      <div class="finding-row">
+        <div class="co">Nebius (NBIS)</div>
+        <div class="note">Entered its first senior secured debt facility, ~$775M, backed by deployed GPU infrastructure and contracted cash flows (SOFR+2.50%, matures Oct 2030). Announced Jul 17, 2026. Company cites $40B+ contracted revenue from Microsoft and Meta.</div>
+      </div>
+      <div class="finding-row">
+        <div class="co">Hut 8 (HUT)</div>
+        <div class="note">Refinanced its Bitcoin-backed credit facility &mdash; swapped a $200M Coinbase line for a FalconX facility at 7% (down from 9%), freeing ~3,300 BTC (~$260M) from collateral. Also closed a $3.25B bond offering for its River Bend campus (6.192% coupon, rated BBB- by S&P/Fitch). Apr&ndash;May 2026, surfaced here since this is the first check.</div>
+      </div>
+      <div class="finding-row">
+        <div class="co">CoreWeave (CRWV)</div>
+        <div class="note">Closed $8.5B (DDTL 4.0, investment-grade rated) and $3.1B (DDTL 5.0) financing facilities; Galaxy Digital arranging a $3.5B bond for a Texas campus CoreWeave will lease under 15-year terms; new commitments have pushed its backlog toward $100B. Mar&ndash;May 2026 dates, included as background context on the scale of peer financing.</div>
+      </div>
+      <div class="finding-row quiet">
+        <div class="co">IREN / Core Scientific / Applied Digital</div>
+        <div class="note">Stocks jumped 17&ndash;27% on Jul 20 on a forced portfolio liquidation by an unrelated fund (absorbed by Citadel) &mdash; not fundamentals-driven, no deck change needed. Separately, Applied Digital cited 139% revenue growth and Core Scientific cited 45% revenue growth with colocation up 9x YoY in recent commentary &mdash; worth having on hand if peer growth rates come up.</div>
+      </div>
+      <div class="finding-row quiet">
+        <div class="co">Cipher Digital (CIFR) / Crusoe / Lambda</div>
+        <div class="note">No material developments found this check.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="action-line needed">ACTION NEEDED: Confirm whether QMLS's Jul 28 $71.9M inference agreement is reflected in Slide 11's "$124M+ contracted in 2026" total and Slide 13's press-release log &mdash; update both if not.</div>
+
+  <section style="margin-top: 28px;">
+    <h2>Tracked comp set</h2>
+    <table class="compset">
+      <thead><tr><th>Company</th><th>Ticker</th><th>Watching for</th></tr></thead>
+      <tbody>
+        <tr><td>QumulusAI</td><td>QMLS</td><td>Own-company news, guidance, contracts</td></tr>
+        <tr><td>CoreWeave</td><td>CRWV</td><td>Contracts, financings, earnings</td></tr>
+        <tr><td>Nebius</td><td>NBIS</td><td>Contracts, financings, earnings</td></tr>
+        <tr><td>IREN</td><td>IREN</td><td>Leases, financings, capacity deals</td></tr>
+        <tr><td>Cipher Digital</td><td>CIFR</td><td>Leases, financings, capacity deals</td></tr>
+        <tr><td>TeraWulf</td><td>WULF</td><td>Leases, financings, capacity deals</td></tr>
+        <tr><td>Applied Digital</td><td>APLD</td><td>Leases, financings, capacity deals</td></tr>
+        <tr><td>Hut 8</td><td>HUT</td><td>Refinancings, capacity deals</td></tr>
+        <tr><td>Core Scientific</td><td>CORZ</td><td>Refinancings, capacity deals</td></tr>
+        <tr><td>Crusoe</td><td>Private</td><td>Financing rounds, major contracts</td></tr>
+        <tr><td>Lambda</td><td>Private</td><td>Financing rounds, major contracts</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div id="standaloneNote" class="standalone-note" style="display:none;">
+    This is a standalone copy hosted outside Cowork, so it can't trigger the monitoring agent or refresh itself &mdash; a static page has no way to call back into the scheduled task. To get current findings, ask Claude to regenerate this file, or check the live version inside Cowork, which updates itself automatically on schedule.
+  </div>
+
+  <footer>
+    Inside Cowork: runs hourly via a scheduled task and updates this page automatically. Ask Claude to change the cadence, the comp set, or what counts as "material" at any time &mdash; the task prompt is fully editable.
+  </footer>
+
+<script>
+  var hasCowork = !!(window.cowork && typeof window.cowork.runScheduledTask === 'function');
+  var runBtn = document.getElementById('runBtn');
+  var runStatus = document.getElementById('runStatus');
+  var standaloneNote = document.getElementById('standaloneNote');
+
+  if (!hasCowork) {
+    standaloneNote.style.display = 'block';
+    runBtn.disabled = true;
+    runBtn.textContent = 'Run check now (Cowork only)';
+    runStatus.textContent = 'Not available on a standalone deployment — see note above.';
+  } else {
+    runBtn.addEventListener('click', async function () {
+      runBtn.disabled = true;
+      runBtn.textContent = 'Running…';
+      runStatus.textContent = 'Checking peer news now — this page will update itself when the run finishes.';
+      try {
+        await window.cowork.runScheduledTask('qmls-competitor-monitor');
+        runStatus.textContent = 'Run kicked off. This page refreshes itself automatically once results are ready.';
+      } catch (e) {
+        runStatus.textContent = 'Could not start the run automatically. Ask Claude to run the qmls-competitor-monitor task.';
+      }
+      runBtn.disabled = false;
+      runBtn.textContent = 'Run check now';
+    });
+  }
+</script>
+
+</body>
+</html>
